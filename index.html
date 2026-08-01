@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetCore · Reparto de Services</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --bg:#0c1514;
+  --bg-glow: radial-gradient(circle at 15% -10%, rgba(79,179,166,.14), transparent 45%),
+             radial-gradient(circle at 85% 0%, rgba(166,126,224,.12), transparent 45%);
+  --panel:#121f1d;
+  --panel-2:#17251f;
+  --border:#233732;
+  --text:#e9f1ec;
+  --text-dim:#93a9a1;
+  --text-faint:#5c726b;
+  --eduardo:#e3a857;
+  --omar:#4fb3a6;
+  --omarp:#a67ee0;
+  --radius:14px;
+  --font-display:'Space Grotesk', system-ui, sans-serif;
+  --font-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{
+  margin:0;
+  padding:0;
+  background-color:var(--bg);
+  background-image:var(--bg-glow);
+  color:var(--text);
+  font-family:var(--font-display);
+}
+
+body{
+  padding:40px 24px 60px;
+}
+
+a{ color:inherit; }
+
+/* ---------- header ---------- */
+.topbar{
+  max-width:1180px;
+  margin:0 auto 36px;
+}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.18em;
+  color:var(--text-faint);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+
+h1{
+  font-size:clamp(28px, 4vw, 42px);
+  font-weight:700;
+  margin:0 0 8px;
+  letter-spacing:-.01em;
+}
+
+.sub{
+  color:var(--text-dim);
+  max-width:640px;
+  line-height:1.5;
+  margin:0 0 24px;
+  font-size:14.5px;
+}
+
+.global-progress{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  max-width:520px;
+  margin-bottom:18px;
+}
+
+.global-progress-label{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--text-dim);
+  white-space:nowrap;
+}
+
+#globalCount{ color:var(--text); font-weight:700; }
+
+.progress-track{
+  flex:1;
+  height:8px;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:99px;
+  overflow:hidden;
+}
+
+.progress-track.small{ height:5px; margin:10px 0 16px; }
+
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg, var(--omar), var(--eduardo));
+  border-radius:99px;
+  transition:width .3s ease;
+}
+
+.reset-btn{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  letter-spacing:.06em;
+  background:transparent;
+  color:var(--text-faint);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:7px 12px;
+  cursor:pointer;
+  transition:.15s ease;
+}
+.reset-btn:hover{ color:var(--text); border-color:var(--text-dim); }
+.reset-btn:focus-visible, .row:focus-within .box{ outline:2px solid var(--text); outline-offset:2px; }
+
+/* ---------- board ---------- */
+.board{
+  max-width:1180px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:20px;
+  align-items:start;
+}
+
+@media (max-width: 920px){
+  .board{ grid-template-columns:1fr; }
+}
+
+.column{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  border-top:3px solid var(--accent);
+}
+
+.column-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:4px;
+}
+
+.tag{
+  width:38px;
+  height:38px;
+  flex-shrink:0;
+  border-radius:10px;
+  background:color-mix(in srgb, var(--accent) 18%, transparent);
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-mono);
+  font-weight:700;
+  font-size:13px;
+  border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.column-head h2{
+  margin:0;
+  font-size:18px;
+  font-weight:600;
+}
+
+.count{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--text-dim);
+  margin-top:2px;
+}
+
+.count b{ color:var(--accent); font-weight:700; }
+
+/* ---------- modules ---------- */
+.module{ margin-top:18px; }
+.module:first-of-type{ margin-top:6px; }
+
+.module-head{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:8px;
+  padding-bottom:6px;
+  border-bottom:1px dashed var(--border);
+}
+
+.module-tag{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:.1em;
+  color:var(--accent);
+  text-transform:uppercase;
+  flex-shrink:0;
+}
+
+.module-title{
+  font-size:12.5px;
+  color:var(--text-dim);
+  font-weight:500;
+}
+
+.rows{ display:flex; flex-direction:column; gap:2px; }
+
+.row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:7px 6px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:background .12s ease;
+}
+.row:hover{ background:var(--panel-2); }
+
+.row input[type="checkbox"]{
+  position:absolute;
+  opacity:0;
+  width:1px;
+  height:1px;
+}
+
+.box{
+  width:19px;
+  height:19px;
+  flex-shrink:0;
+  border-radius:5px;
+  border:1.5px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .15s ease;
+}
+
+.row input:checked + .box{
+  background:var(--accent);
+  border-color:var(--accent);
+}
+
+.box svg{
+  width:11px;
+  height:11px;
+  opacity:0;
+  transform:scale(.4);
+  transition:all .15s ease;
+}
+.row input:checked + .box svg{ opacity:1; transform:scale(1); }
+
+.tname{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--text);
+  flex:1;
+  min-width:0;
+}
+
+.row input:checked ~ .tname{
+  color:var(--text-faint);
+  text-decoration:line-through;
+  text-decoration-color:var(--text-faint);
+}
+
+.stamp{
+  font-family:var(--font-mono);
+  font-size:9px;
+  letter-spacing:.1em;
+  color:var(--accent);
+  border:1.3px solid var(--accent);
+  border-radius:4px;
+  padding:2px 5px;
+  opacity:0;
+  transform:rotate(-6deg) scale(.75);
+  transition:all .2s ease;
+  flex-shrink:0;
+}
+.row input:checked ~ .stamp{ opacity:1; transform:rotate(-6deg) scale(1); }
+
+.new-wrap{
+  margin-top:6px;
+  padding-top:2px;
+}
+
+.badge-new{
+  font-family:var(--font-mono);
+  font-size:8.5px;
+  letter-spacing:.08em;
+  color:var(--accent);
+  border:1px dashed var(--accent);
+  border-radius:4px;
+  padding:1px 5px;
+  flex-shrink:0;
+}
+
+.new-desc{
+  font-size:11px;
+  color:var(--text-faint);
+  margin:2px 0 0 29px;
+  line-height:1.4;
+}
+
+/* ---------- footer ---------- */
+.footnote{
+  max-width:1180px;
+  margin:34px auto 0;
+  font-size:12px;
+  color:var(--text-faint);
+  line-height:1.6;
+  border-top:1px solid var(--border);
+  padding-top:16px;
+}
+.footnote b{ color:var(--text-dim); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="eyebrow">PetCore · Equipo PTC C205-26</div>
+  <h1>Reparto de services JS</h1>
+  <p class="sub">Una casilla por tabla = un service (CRUD + lógica de negocio) listo. La división es fija, por módulo del script SQL. Cada quien abre este mismo archivo y marca su propio avance; los checks se guardan en el navegador de quien los marca.</p>
+  <div class="global-progress">
+    <div class="global-progress-label"><span id="globalCount">0/0</span> tablas con service listo</div>
+    <div class="progress-track"><div class="progress-fill" id="globalFill"></div></div>
+  </div>
+  <button class="reset-btn" id="resetBtn" type="button">Reiniciar checklist</button>
+</header>
+
+<main class="board" id="board"></main>
+
+<footer class="footnote">
+  Generado a partir de <b>PetCore_DB.sql</b> (43 tablas) + 1 tabla nueva propuesta por Eduardo.
+  El guardado usa <b>localStorage</b>, es decir queda solo en este navegador/equipo — no se sincroniza entre los tres.
+  Si abren el archivo en computadoras distintas, cada quien ve su propio progreso.
+</footer>
+
+<script>
+const DATA = [
+  {
+    id: "eduardo",
+    name: "Eduardo",
+    initials: "ED",
+    accentVar: "--eduardo",
+    modules: [
+      {
+        section: "Sección 04",
+        title: "Agenda, consultas y prescripciones",
+        tables: ["TBL_DIAGNOSTICOS","TBL_SERVICIOS","TBL_CITAS","TBL_EXPEDIENTE","TBL_DIAGNOSTICO_EXPEDIENTE","TBL_PRESCRIPCION","TBL_DETALLE_PRESCRIPCION"]
+      },
+      {
+        section: "Sección 06",
+        title: "Cartilla digital (vacunas / antiparasitarios)",
+        tables: ["TBL_CARTILLAS","TBL_ANTIPARASITARIO","TBL_HISTORIAL_TRATAMIENTO"]
+      },
+      {
+        section: "Sección 07",
+        title: "Ventas y movimiento de inventario",
+        tables: ["TBL_VENTAS","TBL_DETALLE_VENTA","TBL_MOVIMIENTO_INVENTARIO"]
+      },
+      {
+        section: "Propuesta",
+        title: "Tabla nueva (aún no existe en la BD)",
+        tables: [
+          {
+            id: "TBL_CITA_SERVICIO",
+            label: "TBL_CITA_SERVICIO",
+            isNew: true,
+            desc: "Tabla intermedia entre TBL_CITAS y TBL_SERVICIOS: hoy CIT_SER_ID solo admite un servicio por cita. Esta tabla permitiría varios servicios en la misma cita."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "omar",
+    name: "Omar",
+    initials: "OM",
+    accentVar: "--omar",
+    modules: [
+      {
+        section: "Sección 03",
+        title: "Propietarios y mascotas",
+        tables: ["TBL_ESPECIE","TBL_RAZA","TBL_PELAJE","TBL_PROPIETARIOS","TBL_MASCOTAS","TBL_ALERGIAS","TBL_ALERGIA_MASCOTA"]
+      },
+      {
+        section: "Sección 07",
+        title: "Muro y notificaciones",
+        tables: ["TBL_ANUNCIOS","TBL_ANUNCIO_REACCIONES","TBL_ANUNCIO_COMENTARIOS","TBL_NOTIFICACIONES","TBL_NOTIFICACION_DESTINATARIO"]
+      },
+      {
+        section: "Sección 05",
+        title: "Hospitalización",
+        tables: ["TBL_HOSPITALIZACION","TBL_EVOLUCION_CLINICA","TBL_TAREAS_MEDICAS"]
+      }
+    ]
+  },
+  {
+    id: "omarperez",
+    name: "Omar Perez",
+    initials: "OP",
+    accentVar: "--omarp",
+    modules: [
+      {
+        section: "Sección 01",
+        title: "Catálogos base y personal",
+        tables: ["TBL_ROLES","TBL_TURNOS","TBL_EMPLEADOS","TBL_CFG_SISTEMA"]
+      },
+      {
+        section: "Sección 09",
+        title: "Administración de personal",
+        tables: ["TBL_ASISTENCIA_EMPLEADOS","TBL_DIAS_FERIADOS"]
+      },
+      {
+        section: "Sección 02",
+        title: "Inventario, productos y proveedores",
+        tables: ["TBL_PROVEEDOR","TBL_TIPO_PRODUCTO","TBL_MARCA","TBL_PRODUCTO","TBL_POSOLOGIA_FARMACO"]
+      },
+      {
+        section: "Sección 07",
+        title: "Compras y solicitudes de bodega",
+        tables: ["TBL_COMPRAS","TBL_DETALLE_COMPRA","TBL_SOLICITUDES_BODEGA","TBL_DETALLE_SOLICITUD"]
+      }
+    ]
+  }
+];
+
+const STORAGE_KEY = "petcore_service_tracker_v1";
+
+function loadState(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  }catch(e){
+    return {};
+  }
+}
+
+function saveState(state){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){ /* localStorage no disponible, se ignora */ }
+}
+
+const checkIconSVG = `<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3 8.5L6.2 11.5L13 4.5" stroke="#0c1514" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+function normalizeTable(t){
+  return typeof t === "string" ? { id: t, label: t, isNew: false } : t;
+}
+
+function buildBoard(){
+  const board = document.getElementById("board");
+  const state = loadState();
+  let totalTables = 0;
+
+  DATA.forEach(person => {
+    const column = document.createElement("section");
+    column.className = "column";
+    column.style.setProperty("--accent", `var(${person.accentVar})`);
+
+    const personTotal = person.modules.reduce((sum, m) => sum + m.tables.length, 0);
+    totalTables += personTotal;
+
+    column.innerHTML = `
+      <div class="column-head">
+        <div class="tag">${person.initials}</div>
+        <div>
+          <h2>${person.name}</h2>
+          <div class="count" data-count><b>0</b> / ${personTotal} listos</div>
+        </div>
+      </div>
+      <div class="progress-track small"><div class="progress-fill" data-fill></div></div>
+      <div class="modules" data-modules></div>
+    `;
+
+    const modulesWrap = column.querySelector("[data-modules]");
+
+    person.modules.forEach(mod => {
+      const modEl = document.createElement("div");
+      modEl.className = "module";
+      modEl.innerHTML = `
+        <div class="module-head">
+          <span class="module-tag">${mod.section}</span>
+          <span class="module-title">${mod.title}</span>
+        </div>
+        <div class="rows" data-rows></div>
+      `;
+      const rowsEl = modEl.querySelector("[data-rows]");
+
+      mod.tables.map(normalizeTable).forEach(table => {
+        const checked = !!state[table.id];
+
+        const label = document.createElement("label");
+        label.className = "row";
+        label.setAttribute("for", table.id);
+
+        label.innerHTML = `
+          <input type="checkbox" id="${table.id}" data-id="${table.id}" ${checked ? "checked" : ""}>
+          <span class="box">${checkIconSVG}</span>
+          <span class="tname">${table.label}</span>
+          ${table.isNew ? '<span class="badge-new">NUEVA · falta crear</span>' : '<span class="stamp">LISTO</span>'}
+        `;
+
+        rowsEl.appendChild(label);
+
+        if(table.desc){
+          const desc = document.createElement("p");
+          desc.className = "new-desc";
+          desc.textContent = table.desc;
+          rowsEl.appendChild(desc);
+        }
+      });
+
+      modulesWrap.appendChild(modEl);
+    });
+
+    board.appendChild(column);
+  });
+
+  document.getElementById("globalCount").textContent = `0/${totalTables}`;
+  return totalTables;
+}
+
+function updateProgress(){
+  const state = loadState();
+  let globalChecked = 0;
+  let globalTotal = 0;
+
+  document.querySelectorAll(".column").forEach(column => {
+    const checkboxes = column.querySelectorAll('input[type="checkbox"]');
+    const total = checkboxes.length;
+    let checked = 0;
+    checkboxes.forEach(cb => { if(cb.checked) checked++; });
+
+    globalChecked += checked;
+    globalTotal += total;
+
+    column.querySelector("[data-count] b").textContent = checked;
+    const pct = total ? (checked / total) * 100 : 0;
+    column.querySelector("[data-fill]").style.width = pct + "%";
+  });
+
+  document.getElementById("globalCount").textContent = `${globalChecked}/${globalTotal}`;
+  document.getElementById("globalFill").style.width = (globalTotal ? (globalChecked / globalTotal) * 100 : 0) + "%";
+}
+
+function attachHandlers(){
+  document.getElementById("board").addEventListener("change", (e) => {
+    const target = e.target;
+    if(target.matches('input[type="checkbox"]')){
+      const state = loadState();
+      state[target.dataset.id] = target.checked;
+      saveState(state);
+      updateProgress();
+    }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if(confirm("¿Reiniciar el checklist en este navegador? Esto desmarca todas las tablas.")){
+      saveState({});
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      updateProgress();
+    }
+  });
+}
+
+buildBoard();
+updateProgress();
+attachHandlers();
+</script>
+
+</body>
+</html>
